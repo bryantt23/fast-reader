@@ -1,7 +1,13 @@
 .current-word {
   font-size: 150px;
   color: white;
-  font-family: Lexend;
+  font-family:
+    Lexend,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Arial,
+    sans-serif;
   padding: 10px;
   position: relative;
 }
