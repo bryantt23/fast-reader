@@ -9,29 +9,52 @@ const textInput = document.querySelector("#text-input"),
 // Output: delay (number) → milliseconds between each word display (e.g., 200 ms)
 const wpmToDelay = (wpm) => 60000 / wpm;
 
+const COLORS = [
+    "#FD971F", // Orange
+    "#F92672", // Hot pink
+    "#A6E22E", // Lime green
+    "#66D9EF", // Cyan
+    "#AE81FF", // Purple
+    "#E6DB74", // Yellow
+];
+
 let i = 0,
     isRunning = false,
     interval = null,
     textArray,
     wpm = localStorage.getItem('wpm') || 500,
-    intervalTime = wpmToDelay(wpm)
+    intervalTime = wpmToDelay(wpm),
+    colorIndex = 0,
+    colorInterval = null
 
 const getHTML = (text) => {
     const middle = Math.floor((text.length - 1) / 2)
     const leftText = text.substring(0, middle), middleText = text.substring(middle, middle + 1), rightText = text.substring(middle + 1)
-    return `${leftText}<span class="highlighted">${middleText}</span>${rightText}`
+    return `<span class="plain">${leftText}</span><span class="highlighted">${middleText}</span><span class="plain">${rightText}</span>`
 }
 
 const displayText = async () => {
     currentWord.innerHTML = getHTML(textArray[i++])
     if (i === textArray.length) {
-        clearInterval(interval)
+        stopReading()
         isRunning = false
         i = 0;
         readerButton.innerHTML = "Start"
         showRemainingReadingInfo(textArray.length, 0, wpm, true)
         textInput.style.visibility = "visible"
     }
+}
+
+const startReading = () => {
+    interval = setInterval(displayText, intervalTime)
+    colorInterval = setInterval(() => {
+        changeColor()
+    }, 10_000)
+}
+
+const stopReading = () => {
+    clearInterval(interval)
+    clearInterval(colorInterval)
 }
 
 // Returns remaining words + estimated reading time
@@ -51,6 +74,16 @@ const showRemainingReadingInfo = (totalWords, currentIndex, wpm, finishedReading
     remainingInfo.textContent = remainingInfoText
 }
 
+const changeColor = () => {
+    let randomIndex
+    do {
+        randomIndex = Math.floor(Math.random() * COLORS.length)
+    } while (randomIndex === colorIndex)
+
+    colorIndex = randomIndex
+    currentWord.style.color = COLORS[colorIndex]
+}
+
 function enterFullScreen() {
     if (!document.fullscreenElement) {
         // Request fullscreen for the entire page
@@ -67,17 +100,19 @@ function enterFullScreen() {
 
 const runHandler = () => {
     enterFullScreen()
+
     if (isRunning) {
         isRunning = false
         readerButton.innerHTML = "Start"
-        clearInterval(interval)
+        stopReading()
         showRemainingReadingInfo(textArray.length, i, wpm, false)
         textInput.style.visibility = "visible"
         document.body.style.cursor = "default"
     }
     else if (textArray) {
         isRunning = true
-        interval = setInterval(displayText, intervalTime)
+        startReading()
+
         readerButton.innerHTML = "Pause"
         remainingInfo.textContent = ""
         textInput.style.visibility = "hidden"
@@ -89,7 +124,7 @@ textInput.addEventListener("input", e => {
     i = 0;
     isRunning = false;
     readerButton.innerHTML = "Start"
-    clearInterval(interval)
+    stopReading()
     const text = textInput.value.trim()
     const PAUSE_PUNCTUATION = ".,?!;:"
     const textArrayTemp = text.split(/\s+/)

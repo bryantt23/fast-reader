@@ -1,6 +1,5 @@
 .current-word {
   font-size: 150px;
-  color: white;
   font-family:
     Lexend,
     system-ui,
@@ -10,10 +9,16 @@
     sans-serif;
   padding: 10px;
   position: relative;
+  color: #fd971f;
+  transition: color 0.5s linear;
 }
 
 .highlighted {
-  color: #ff9f1c;
+  color: inherit;
+}
+
+.plain {
+  color: white;
 }
 
 body {
