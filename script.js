@@ -25,7 +25,7 @@ let i = 0,
     wpm = localStorage.getItem('wpm') || 500,
     intervalTime = wpmToDelay(wpm),
     colorIndex = -1,
-    colorInterval = null
+    colorTimeout = null
 
 const getHTML = (text) => {
     const middle = Math.floor((text.length - 1) / 2)
@@ -45,17 +45,21 @@ const displayText = async () => {
     }
 }
 
+const cycleColors = () => {
+    changeColor()
+    colorTimeout = setTimeout(
+        cycleColors
+        , (Math.floor(Math.random() * 10) + 1) * 1000)
+}
+
 const startReading = () => {
     interval = setInterval(displayText, intervalTime)
-    changeColor()
-    colorInterval = setInterval(() => {
-        changeColor()
-    }, 10_000)
+    cycleColors()
 }
 
 const stopReading = () => {
     clearInterval(interval)
-    clearInterval(colorInterval)
+    clearTimeout(colorTimeout)
 }
 
 // Returns remaining words + estimated reading time
