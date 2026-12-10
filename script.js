@@ -49,7 +49,7 @@ const cycleColors = () => {
     changeColor()
     colorTimeout = setTimeout(
         cycleColors
-        , (Math.floor(Math.random() * 10) + 1) * 1000)
+        , (Math.floor(Math.random() * 5) + 3) * 1000)
 }
 
 const startReading = () => {
