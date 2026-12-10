@@ -24,7 +24,7 @@ let i = 0,
     textArray,
     wpm = localStorage.getItem('wpm') || 500,
     intervalTime = wpmToDelay(wpm),
-    colorIndex = 0,
+    colorIndex = -1,
     colorInterval = null
 
 const getHTML = (text) => {
@@ -47,6 +47,7 @@ const displayText = async () => {
 
 const startReading = () => {
     interval = setInterval(displayText, intervalTime)
+    changeColor()
     colorInterval = setInterval(() => {
         changeColor()
     }, 10_000)
